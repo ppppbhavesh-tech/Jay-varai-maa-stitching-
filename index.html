@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <!-- GitHub Pages ऑटो-अपडेट के लिए नो-कैश टैग -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta name="theme-color" content="#7B1E3A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="वरई मां चोपड़ा">
+  <title>जय वरई मां स्टिचिंग - डिजिटल चोपड़ा</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Hindi Friendly Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Firebase Compat SDK (Realtime Database) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #EFE5D8;
+      color: #2D1B1E;
+      margin: 0;
+      padding: 0;
+    }
+
+    .chopda-paper {
+      background-color: #FFFBF2;
+      box-shadow: 0 10px 30px rgba(123, 30, 58, 0.12), inset 0 0 50px rgba(212, 175, 55, 0.08);
+      border-left: 6px solid #7B1E3A;
+      position: relative;
+    }
+
+    .chopda-margin-line {
+      border-left: 1.5px solid #E57373;
+    }
+
+    .chopda-row {
+      border-bottom: 1.5px solid #E8DEC8;
+      transition: background-color 0.18s ease;
+    }
+    .chopda-row:hover {
+      background-color: rgba(212, 175, 55, 0.08);
+    }
+    .chopda-row:last-child {
+      border-bottom: none;
+    }
+
+    .chopda-input {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid #D4B8A8;
+      border-radius: 0;
+      padding: 10px 4px;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.2s;
+      color: #2D1B1E;
+    }
+    .chopda-input:focus {
+      border-bottom-color: #7B1E3A;
+    }
+
+    .royal-header {
+      background: linear-gradient(135deg, #5E142B 0%, #7B1E3A 60%, #992649 100%);
+      border-bottom: 3.5px solid #D4AF37;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.22s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.7; }
+    }
+    .sync-pulse {
+      animation: pulseDot 2s infinite;
+    }
+
+    @media print {
+      body { background: #fff !important; }
+      header, #backToCategoryBtn, #whatsappBtn, #pdfPrintBtn, #editMemberBtn, #adminEntrySection, #historyToggleBar, .entry-action-btns, #toastBox {
+        display: none !important;
+      }
+      .chopda-paper {
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+        border-left: 6px solid #7B1E3A !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-8">
+
+  <div class="max-w-lg mx-auto min-h-screen flex flex-col">
+
+    <!-- ऊपरी शाही हेडर -->
+    <header class="royal-header text-white px-4 py-3.5 shadow-lg sticky top-0 z-30 rounded-b-2xl">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-amber-300/20 border border-[#D4AF37] flex items-center justify-center text-[#F5D76E] text-lg font-extrabold shadow-inner shrink-0">
+            ॐ
+          </div>
+          <div>
+            <h1 class="text-lg font-extrabold tracking-wide leading-tight text-amber-50">
+              जय वरई मां स्टिचिंग
+            </h1>
+            <div class="flex items-center gap-1.5 text-[11px] text-amber-200/90 font-medium mt-0.5">
+              <span id="syncDot" class="inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+              <span id="syncText">कनेक्ट हो रहा है...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="headerSettingsBtn" onclick="openSettingsModal()" class="hidden w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 flex items-center justify-center text-white text-sm transition" title="सेटिंग्स">
+            <i class="fa-solid fa-gear"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- टोस्ट नोटिफिकेशन बॉक्स -->
+    <div id="toastBox" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-full shadow-xl text-xs font-bold text-white transition-all duration-300 text-center max-w-[90%]"></div>
+
+    <!-- 1. लॉगिन स्क्रीन -->
+    <section id="loginView" class="hidden flex-1 px-4 py-8 fade-in">
+      <div class="chopda-paper rounded-2xl p-6 overflow-hidden">
+        <div class="text-center mb-7">
+          <div class="inline-block px-4 py-1 rounded-full bg-rose-100 text-[#7B1E3A] text-xs font-bold mb-2">
+            || श्री गणेशाय नमः ||
+          </div>
+          <h2 class="text-2xl font-extrabold text-[#7B1E3A]">डिजिटल चोपड़ा लॉगिन</h2>
+          <p class="text-xs text-stone-500 mt-1">अपना मोबाइल नंबर और PIN डालकर खाता खोलें</p>
+        </div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-6">
+          <div>
+            <label class="block text-xs font-bold text-[#7B1E3A] mb-1">
+              <i class="fa-solid fa-mobile-screen mr-1"></i> मोबाइल नंबर
+            </label>
+            <input type="tel" id="loginMobile" class="chopda-input text-lg font-semibold tracking-wide" placeholder="10 अंकों का मोबाइल नंबर" required maxlength="10" inputmode="numeric">
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-[#7B1E3A] mb-1">
+              <i class="fa-solid fa-lock mr-1"></i> लॉगिन PIN / पासवर्ड
+            </label>
+            <input type="password" id="loginPin" class="chopda-input text-lg font-semibold tracking-widest" placeholder="••••" required maxlength="10">
+          </div>
+
+          <button type="submit" id="loginSubmitBtn" class="w-full py-3.5 rounded-xl text-white font-bold text-base shadow-md transition active:scale-[0.98]"
+            style="background: linear-gradient(135deg, #5E142B 0%, #7B1E3A 60%, #992649 100%);">
+            <i class="fa-solid fa-right-to-bracket mr-2"></i> चोपड़ा खोलें
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 2. Admin होम पेज -->
+    <section id="adminHomeView" class="hidden flex-1 px-4 py-5 fade-in space-y-4">
+      <div class="text-center mb-1">
+        <div class="inline-block px-3.5 py-0.5 rounded-full bg-amber-100 text-[#7B1E3A] text-[11px] font-bold">
+          || अपना सेक्शन चुनें ||
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3.5">
+        <button onclick="openCategory('karigar')" class="text-left rounded-2xl p-4 text-white shadow-lg active:scale-[0.97] transition border-b-4 border-[#D4AF37]"
+          style="background: linear-gradient(145deg, #7B1E3A 0%, #A12B4E 100%);">
+          <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center text-amber-300 text-xl mb-3">
+            <i class="fa-solid fa-hands-holding"></i>
+          </div>
+          <div class="text-lg font-extrabold leading-tight">कारीगर</div>
+          <div id="count-karigar" class="text-[11px] text-amber-200 font-semibold mt-1">0 मेंबर</div>
+          <div class="inline-block mt-2 text-[10px] font-bold bg-black/20 px-2 py-0.5 rounded-full text-amber-100">
+            3 महीने का हिसाब
+          </div>
+        </button>
+
+        <button onclick="openCategory('party')" class="text-left rounded-2xl p-4 text-white shadow-lg active:scale-[0.97] transition border-b-4 border-sky-200/70"
+          style="background: linear-gradient(145deg, #0F766E 0%, #0284C7 100%);">
+          <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center text-sky-100 text-xl mb-3">
+            <i class="fa-solid fa-building-user"></i>
+          </div>
+          <div class="text-lg font-extrabold leading-tight">पार्टी</div>
+          <div id="count-party" class="text-[11px] text-sky-100 font-semibold mt-1">0 मेंबर</div>
+          <div class="inline-block mt-2 text-[10px] font-bold bg-black/20 px-2 py-0.5 rounded-full text-sky-50">
+            खाता बही
+          </div>
+        </button>
+
+        <button onclick="openCategory('siroski')" class="text-left rounded-2xl p-4 text-white shadow-lg active:scale-[0.97] transition border-b-4 border-purple-200/70"
+          style="background: linear-gradient(145deg, #6D28D9 0%, #4338CA 100%);">
+          <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center text-purple-100 text-xl mb-3">
+            <i class="fa-solid fa-gem"></i>
+          </div>
+          <div class="text-lg font-extrabold leading-tight">सिरोस्की</div>
+          <div id="count-siroski" class="text-[11px] text-purple-100 font-semibold mt-1">0 मेंबर</div>
+          <div class="inline-block mt-2 text-[10px] font-bold bg-black/20 px-2 py-0.5 rounded-full text-purple-50">
+            खाता बही
+          </div>
+        </button>
+
+        <button onclick="openCategory('lace')" class="text-left rounded-2xl p-4 text-white shadow-lg active:scale-[0.97] transition border-b-4 border-yellow-200/80"
+          style="background: linear-gradient(145deg, #D97706 0%, #EA580C 100%);">
+          <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center text-amber-100 text-xl mb-3">
+            <i class="fa-solid fa-ribbon"></i>
+          </div>
+          <div class="text-lg font-extrabold leading-tight">लेस वाले</div>
+          <div id="count-lace" class="text-[11px] text-amber-100 font-semibold mt-1">0 मेंबर</div>
+          <div class="inline-block mt-2 text-[10px] font-bold bg-black/20 px-2 py-0.5 rounded-full text-amber-50">
+            बिल नंबर हिसाब
+          </div>
+        </button>
+      </div>
+
+      <div class="chopda-paper rounded-2xl p-4 mt-2">
+        <div class="text-xs font-bold text-[#7B1E3A] mb-2.5 flex items-center justify-between">
+          <span><i class="fa-solid fa-chart-line mr-1"></i> कारीगर - पिछले 3 महीने का कुल</span>
+          <span class="text-[10px] text-emerald-700 font-bold bg-emerald-100 px-2 py-0.5 rounded-full">लाइव</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="bg-emerald-50 rounded-xl py-2 px-1">
+            <div class="text-[10px] font-bold text-emerald-800">कुल काम</div>
+            <div id="homeKarigarWork" class="text-sm font-extrabold text-emerald-700 mt-0.5">₹0</div>
+          </div>
+          <div class="bg-amber-50 rounded-xl py-2 px-1">
+            <div class="text-[10px] font-bold text-amber-800">दिया गया</div>
+            <div id="homeKarigarPaid" class="text-sm font-extrabold text-amber-700 mt-0.5">₹0</div>
+          </div>
+          <div class="bg-rose-50 rounded-xl py-2 px-1">
+            <div class="text-[10px] font-bold text-[#7B1E3A]">बाकी टोटल</div>
+            <div id="homeKarigarBalance" class="text-sm font-extrabold text-[#7B1E3A] mt-0.5">₹0</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. कैटेगरी मेंबर लिस्ट -->
+    <section id="categoryListView" class="hidden flex-1 px-4 py-4 fade-in space-y-3.5">
+      <div class="flex items-center justify-between gap-2">
+        <button onclick="showAdminHome()" class="text-xs font-bold text-[#7B1E3A] bg-[#FFFBF2] border border-[#E8DEC8] px-3.5 py-2 rounded-full shadow-sm flex items-center gap-1.5 active:scale-95 transition">
+          <i class="fa-solid fa-arrow-left"></i> होम
+        </button>
+        <h2 id="categoryTitleBadge" class="text-sm font-extrabold text-[#7B1E3A] px-3 py-1 rounded-full bg-amber-100/90">कारीगर</h2>
+        <button onclick="openAddMemberModal()" class="shrink-0 bg-gradient-to-r from-[#7B1E3A] to-[#A12B4E] text-white px-3.5 py-2 rounded-full shadow-md flex items-center gap-1.5 text-xs font-bold active:scale-95 transition">
+          <i class="fa-solid fa-plus"></i> नया मेंबर जोड़ें
+        </button>
+      </div>
+
+      <div class="relative">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7B1E3A]/50 text-sm"></i>
+        <input type="text" id="memberSearchInput" oninput="renderCategoryList()"
+          placeholder="नाम या मोबाइल नंबर से सर्च करें..."
+          class="w-full bg-[#FFFBF2] pl-10 pr-4 py-3 rounded-full border border-[#D4AF37]/60 shadow-sm outline-none focus:border-[#7B1E3A] text-sm font-medium text-stone-800">
+      </div>
+
+      <div class="chopda-paper rounded-2xl overflow-hidden">
+        <div class="px-4 py-3 bg-[#FFF4DC] border-b-2 border-[#E8DEC8] flex items-center justify-between">
+          <h3 class="font-bold text-[#7B1E3A] text-sm">
+            <i class="fa-solid fa-book-bookmark mr-1.5"></i> <span id="categoryIndexLabel">कारीगर खाताबही</span>
+          </h3>
+          <span id="memberCountBadge" class="text-[11px] font-bold text-[#7B1E3A] bg-amber-200/70 px-2.5 py-0.5 rounded-full">0 खाते</span>
+        </div>
+
+        <div id="memberListContainer"></div>
+      </div>
+    </section>
+
+    <!-- 4. व्यक्तिगत डिजिटल चोपड़ा पेज -->
+    <section id="chopdaDetailView" class="hidden flex-1 px-4 py-4 fade-in space-y-3">
+
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <button id="backToCategoryBtn" onclick="backFromChopda()" class="text-xs font-bold text-[#7B1E3A] bg-[#FFFBF2] border border-[#E8DEC8] px-3.5 py-2 rounded-full shadow-sm flex items-center gap-1.5 active:scale-95 transition">
+          <i class="fa-solid fa-arrow-left"></i> वापस
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="pdfPrintBtn" onclick="printChopdaSlip()" class="text-xs font-bold text-[#7B1E3A] bg-amber-100 hover:bg-amber-200 border border-[#D4AF37]/60 px-3 py-2 rounded-full shadow-sm flex items-center gap-1.5 active:scale-95 transition">
+            <i class="fa-solid fa-file-pdf text-sm"></i> PDF / प्रिंट
+          </button>
+          <button id="whatsappBtn" onclick="shareOnWhatsApp()" class="text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 px-3.5 py-2 rounded-full shadow-sm flex items-center gap-1.5 active:scale-95 transition">
+            <i class="fa-brands fa-whatsapp text-sm"></i> WhatsApp
+          </button>
+        </div>
+      </div>
+
+      <div class="chopda-paper rounded-2xl overflow-hidden flex flex-col">
+        <div class="px-5 py-3.5 bg-gradient-to-r from-[#FFF0D4] via-[#FFFBF2] to-[#FFEBE6] border-b-2 border-[#D4AF37]/40">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span id="detailCategoryLabel" class="text-[10px] font-bold text-[#7B1E3A]/80 uppercase tracking-wider">कारीगर खाता</span>
+              <div class="flex items-center gap-2">
+                <h2 id="detailName" class="text-xl font-extrabold text-[#7B1E3A] leading-tight">—</h2>
+                <button id="editMemberBtn" onclick="openEditMemberModal()" class="text-xs text-[#7B1E3A]/70 hover:text-[#7B1E3A] bg-white/80 border border-[#E8DEC8] w-7 h-7 rounded-full flex items-center justify-center shadow-sm" title="नाम/नंबर/PIN बदलें">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+              </div>
+              <p id="detailMobile" class="text-xs text-stone-600 font-medium mt-0.5"></p>
+            </div>
+            <div class="text-right shrink-0">
+              <span id="detailTopBalanceLabel" class="text-[10px] font-bold text-stone-500">90 दिन का बाकी</span>
+              <div id="detailTopBalance" class="text-xl font-extrabold text-[#7B1E3A]">₹0</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="historyToggleBar" class="hidden px-4 py-2 bg-[#FFF8EB] border-b border-[#E8DEC8] flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold text-stone-600">हिसाब देखें:</span>
+          <div class="flex gap-1.5">
+            <button id="filter90Btn" onclick="setHistoryFilter(true)" class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#7B1E3A] text-white transition">
+              90 दिन
+            </button>
+            <button id="filterAllBtn" onclick="setHistoryFilter(false)" class="px-3 py-1 rounded-full text-[11px] font-bold bg-stone-200 text-stone-700 transition">
+              पूरा हिसाब (All)
+            </button>
+          </div>
+        </div>
+
+        <div id="adminEntrySection" class="px-4 py-3 bg-[#FFF8EB]/80 border-b-2 border-[#E8DEC8]">
+          <div class="flex gap-2 mb-3">
+            <button id="tabWorkBtn" onclick="switchEntryTab('work')" class="flex-1 py-2 rounded-full text-xs font-bold bg-[#7B1E3A] text-white shadow-sm transition">
+              + साड़ी एंट्री
+            </button>
+            <button id="tabPayBtn" onclick="switchEntryTab('payment')" class="flex-1 py-2 rounded-full text-xs font-bold bg-stone-200 text-stone-700 transition">
+              - पेमेंट / खर्ची
+            </button>
+          </div>
+
+          <!-- कारीगर / पार्टी / सिरोस्की एंट्री फॉर्म -->
+          <form id="workEntryForm" onsubmit="saveWorkEntry(event)" class="space-y-2.5">
+            <input type="hidden" id="editingEntryId" value="">
+            <div id="normalWorkInputs" class="grid grid-cols-3 gap-3">
+              <div>
+                <label class="text-[10px] font-bold text-stone-500">साड़ी</label>
+                <input type="number" id="workQty" oninput="updateLiveTotal()" class="chopda-input text-base font-bold py-1.5" placeholder="0" min="1" inputmode="numeric">
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-stone-500">भाव (₹)</label>
+                <input type="number" id="workRate" oninput="updateLiveTotal()" class="chopda-input text-base font-bold py-1.5" placeholder="0" min="0.5" step="0.5" inputmode="decimal">
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-stone-500">डेट</label>
+                <input type="date" id="workDate" class="chopda-input text-xs font-bold py-2" required>
+              </div>
+            </div>
+
+            <!-- लेस वाले बिल नंबर और अमाउंट इनपुट -->
+            <div id="laceBillInputs" class="hidden grid grid-cols-3 gap-3">
+              <div>
+                <label class="text-[10px] font-bold text-stone-500">बिल नं.</label>
+                <input type="text" id="laceBillNo" class="chopda-input text-base font-bold py-1.5" placeholder="जैसे: 104">
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-stone-500">अमाउंट (₹)</label>
+                <input type="number" id="laceAmount" oninput="updateLiveTotal()" class="chopda-input text-base font-bold py-1.5" placeholder="0" min="1" step="0.5" inputmode="decimal">
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-stone-500">डेट (ऑटो)</label>
+                <input type="date" id="laceDate" class="chopda-input text-xs font-bold py-2">
+              </div>
+            </div>
+
+            <div>
+              <input type="text" id="workNote" class="chopda-input text-xs py-1.5" placeholder="नोट / विवरण (वैकल्पिक)" maxlength="60">
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <div class="text-xs font-bold text-emerald-800">
+                <span id="liveTotalLabel">टोटल:</span> <span id="liveWorkTotal" class="text-base font-extrabold">₹0</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="cancelEditBtn" onclick="resetEntryForms()" class="hidden px-3 py-1.5 rounded-full bg-stone-200 text-stone-700 text-xs font-bold">
+                  रद्द
+                </button>
+                <button type="submit" id="saveWorkBtn" class="px-5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-md active:scale-95 transition">
+                  <i class="fa-solid fa-check mr-1"></i> जमा करें
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- पेमेंट / खर्ची फॉर्म -->
+          <form id="paymentEntryForm" onsubmit="savePaymentEntry(event)" class="hidden space-y-2.5">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="text-[10px] font-bold text-stone-500">रकम (₹)</label>
+                <input type="number" id="payAmount" class="chopda-input text-base font-bold text-[#7B1E3A] py-1.5" placeholder="0" min="1" required inputmode="numeric">
+              </div>
+              <div>
+                <label class="text-[10px] font-bold text-stone-500">डेट</label>
+                <input type="date" id="payDate" class="chopda-input text-xs font-bold py-2" required>
+              </div>
+            </div>
+            <div>
+              <input type="text" id="payNote" class="chopda-input text-xs py-1.5" placeholder="नोट / विवरण (वैकल्पिक, जैसे: Cash, UPI, एडवांस...)" maxlength="60">
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+              <button type="button" id="cancelPayEditBtn" onclick="resetEntryForms()" class="hidden px-3 py-1.5 rounded-full bg-stone-200 text-stone-700 text-xs font-bold">
+                रद्द
+              </button>
+              <button type="submit" id="savePayBtn" class="px-5 py-2 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-md active:scale-95 transition">
+                <i class="fa-solid fa-check mr-1"></i> पेमेंट घटाएं
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- टेबल हेडर (लेस वाले के लिए ऑटो बदल जाएगा) -->
+        <div id="ledgerTableHeader" class="grid grid-cols-12 text-xs font-extrabold text-[#7B1E3A] px-4 py-2.5 bg-[#FFF4DC]/80 border-b-2 border-[#E8DEC8] text-center">
+          <div class="col-span-3 text-left">साड़ी</div>
+          <div class="col-span-3 chopda-margin-line">भाव</div>
+          <div class="col-span-2">डेट</div>
+          <div class="col-span-4 text-right">टोटल</div>
+        </div>
+
+        <div id="ledgerEntriesContainer" class="min-h-[210px]"></div>
+
+        <div id="ledgerBottomFooter" class="bg-[#FFF4DC] border-t-2 border-[#D4AF37] px-4 py-3.5"></div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- मॉडल 1: नया मेंबर जोड़ें -->
+  <div id="addMemberModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="chopda-paper w-full max-w-sm rounded-2xl p-6 fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="addMemberModalTitle" class="text-lg font-extrabold text-[#7B1E3A]">नया मेंबर जोड़ें</h3>
+        <button onclick="closeAddMemberModal()" class="text-stone-400 hover:text-stone-700 text-xl p-1">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="handleAddMember(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-stone-600 mb-1">पूरा नाम</label>
+          <input type="text" id="newMemberName" class="chopda-input text-base font-semibold" placeholder="जैसे: गीता बहन पटेल" required>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-stone-600 mb-1">मोबाइल नंबर (लॉगिन ID)</label>
+          <input type="tel" id="newMemberMobile" class="chopda-input text-base font-semibold" placeholder="10 अंकों का नंबर" maxlength="10" required inputmode="numeric">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-stone-600 mb-1">लॉगिन PIN / पासवर्ड</label>
+          <input type="text" id="newMemberPin" class="chopda-input text-base font-semibold" placeholder="जैसे: 1234" required>
+        </div>
+        <button type="submit" id="saveMemberBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-[#7B1E3A] to-[#A12B4E] text-white font-bold shadow-md active:scale-95 transition">
+          <i class="fa-solid fa-check mr-1"></i> सेव करें
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- मॉडल 2: मेंबर एडिट / PIN रीसेट / डिलीट -->
+  <div id="editMemberModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="chopda-paper w-full max-w-sm rounded-2xl p-6 fade-in">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-[#7B1E3A]">मेंबर जानकारी बदलें</h3>
+        <button onclick="closeEditMemberModal()" class="text-stone-400 hover:text-stone-700 text-xl p-1">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="handleUpdateMember(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-stone-600 mb-1">पूरा नाम</label>
+          <input type="text" id="editMemberName" class="chopda-input text-base font-semibold" required>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-stone-600 mb-1">मोबाइल नंबर (लॉगिन ID)</label>
+          <input type="tel" id="editMemberMobile" class="chopda-input text-base font-semibold" maxlength="10" required inputmode="numeric">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-stone-600 mb-1">नया लॉगिन PIN / पासवर्ड</label>
+          <input type="text" id="editMemberPin" class="chopda-input text-base font-semibold" required>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-bold shadow-md active:scale-95 transition">
+          <i class="fa-solid fa-check mr-1"></i> बदलाव सेव करें
+        </button>
+      </form>
+      <div class="mt-4 pt-3 border-t border-[#E8DEC8]">
+        <button onclick="askDeleteMember()" class="w-full py-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-[#7B1E3A] text-xs font-bold transition">
+          <i class="fa-solid fa-trash-can mr-1"></i> यह खाता हमेशा के लिए हटाएं
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- मॉडल 3: सेटिंग्स -->
+  <div id="settingsModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="chopda-paper w-full max-w-sm rounded-2xl p-6 fade-in space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-[#7B1E3A]"><i class="fa-solid fa-gear mr-1.5"></i> सेटिंग्स</h3>
+        <button onclick="closeSettingsModal()" class="text-stone-400 hover:text-stone-700 text-xl p-1">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div id="backupRestoreSection" class="hidden space-y-2.5 bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+        <div class="text-xs font-bold text-emerald-900">
+          <i class="fa-solid fa-cloud-arrow-down mr-1"></i> डेटा ट्रांसफर (Backup / Restore)
+        </div>
+        <p class="text-[11px] text-emerald-800 leading-snug">
+          बैकअप डाउनलोड करें या पुरानी फाइल से डेटा रिस्टोर करें।
+        </p>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button onclick="exportBackupData()" class="py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold shadow-sm active:scale-95 transition">
+            <i class="fa-solid fa-download mr-1"></i> डाउनलोड
+          </button>
+          <label class="py-2 rounded-lg bg-sky-600 text-white text-xs font-bold shadow-sm active:scale-95 transition text-center cursor-pointer">
+            <i class="fa-solid fa-upload mr-1"></i> रिस्टोर
+            <input type="file" id="restoreFileInput" accept=".json" onchange="importBackupData(event)" class="hidden">
+          </label>
+        </div>
+      </div>
+
+      <div class="bg-amber-50 border border-[#D4AF37]/60 rounded-xl p-3 text-xs text-amber-950 leading-relaxed">
+        <div class="font-bold text-[#7B1E3A] mb-1">
+          <i class="fa-solid fa-arrows-rotate mr-1"></i> ऐप अपडेट / रीफ्रेश
+        </div>
+        नया GitHub अपडेट तुरंत देखने के लिए नीचे दबाएं।
+        <button onclick="window.location.reload(true)" class="mt-2 w-full py-2 rounded-lg bg-[#7B1E3A] text-white text-xs font-bold shadow-sm active:scale-95 transition">
+          <i class="fa-solid fa-rotate mr-1"></i> ऐप रीफ्रेश करें
+        </button>
+      </div>
+
+      <form id="changePinForm" onsubmit="handleChangeAdminPin(event)" class="hidden space-y-3 pt-1 border-t border-[#E8DEC8]">
+        <div class="text-xs font-bold text-[#7B1E3A]">Admin लॉगिन PIN बदलें</div>
+        <input type="text" id="newAdminPin" class="chopda-input text-base font-bold" placeholder="नया PIN लिखें" required minlength="4" maxlength="10">
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-sm">
+          नया PIN सेव करें
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-[#E8DEC8]">
+        <p class="text-[11px] text-stone-500 mb-2">आप इस फोन में <b id="loggedUserNameText"></b> के रूप में लॉगिन हैं।</p>
+        <button onclick="explicitLogout()" class="w-full py-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-[#7B1E3A] text-xs font-bold transition">
+          <i class="fa-solid fa-right-from-bracket mr-1"></i> लॉगआउट करें
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- मॉडल 4: डिलीट कन्फर्मेशन -->
+  <div id="deleteConfirmModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="chopda-paper w-full max-w-xs rounded-2xl p-5 text-center fade-in">
+      <div class="w-12 h-12 rounded-full bg-rose-100 text-[#7B1E3A] flex items-center justify-center text-xl mx-auto mb-3">
+        <i class="fa-solid fa-trash-can"></i>
+      </div>
+      <h4 id="deleteConfirmTitle" class="font-extrabold text-[#7B1E3A] text-base">क्या यह एंट्री हटाना चाहते हैं?</h4>
+      <p class="text-xs text-stone-500 mt-1 mb-5">यह डेटा हमेशा के लिए हट जाएगा।</p>
+      <div class="flex gap-2">
+        <button onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-xl bg-stone-200 text-stone-700 text-xs font-bold">
+          नहीं, रहने दें
+        </button>
+        <button onclick="confirmDeleteAction()" class="flex-1 py-2.5 rounded-xl bg-[#7B1E3A] text-white text-xs font-bold">
+          हां, हटा दें
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== FIREBASE CONFIGURATION (LIVE SYNC) ======
+    const firebaseConfig = {
+      apiKey: "AIzaSyDn0OUUkaTpAqArTvqEgHd-HXw-07UX1FM",
+      authDomain: "jay-varai-maa-stitching-chopda.firebaseapp.com",
+      projectId: "jay-varai-maa-stitching-chopda",
+      storageBucket: "jay-varai-maa-stitching-chopda.firebasestorage.app",
+      messagingSenderId: "976971141714",
+      appId: "1:976971141714:web:dfd816b0bc37bc860a458b",
+      measurementId: "G-EXR3KLSNZC"
+    };
+
+    let db = null;
+    try {
+      firebase.initializeApp(firebaseConfig);
+      db = firebase.database();
+    } catch (err) {
+      console.error('Firebase init error:', err);
+    }
+
+    const SESSION_KEY = 'jai_varai_maa_session_v3';
+    const LOCAL_ADMIN_KEY = 'jvm_admin_config_v1';
+    const LOCAL_MEMBERS_KEY = 'jvm_members_list_v1';
+    const LOCAL_ENTRIES_KEY = 'jvm_entries_list_v1';
+
+    let sessionUser = null;
+    let adminConfig = { mobile: '9999999999', password: '1234', name: 'मालिक (Admin)' };
+    let membersList = [];
+    let entriesList = [];
+    let activeCategory = 'karigar';
+    let selectedMemberId = null;
+    let pendingDeleteId = null;
+    let pendingDeleteType = 'entry';
+    let filter90DaysActive = true;
+
+    const CATEGORY_META = {
+      karigar: { label: 'कारीगर', indexTitle: 'कारीगर खाताबही', badge: 'कारीगर खाता', isThreeMonth: true, isLace: false },
+      party: { label: 'पार्टी', indexTitle: 'पार्टी खाताबही', badge: 'पार्टी खाता', isThreeMonth: false, isLace: false },
+      siroski: { label: 'सिरोस्की', indexTitle: 'सिरोस्की खाताबही', badge: 'सिरोस्की खाता', isThreeMonth: false, isLace: false },
+      lace: { label: 'लेस वाले', indexTitle: 'लेस वाले खाताबही', badge: 'लेस वाले खाता', isThreeMonth: false, isLace: true }
+    };
+
+    function getTodayISO() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function setSyncStatus(state, text) {
+      const dot = document.getElementById('syncDot');
+      const txt = document.getElementById('syncText');
+      if (txt) txt.innerText = text;
+      if (dot) {
+        if (state === 'synced' || state === 'local') {
+          dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400 sync-pulse';
+        } else if (state === 'syncing') {
+          dot.className = 'inline-block w-2 h-2 rounded-full bg-amber-300';
+        } else {
+          dot.className = 'inline-block w-2 h-2 rounded-full bg-rose-400';
+        }
+      }
+    }
+
+    function showToast(msg, isError = false) {
+      const box = document.getElementById('toastBox');
+      if (!box) return;
+      box.innerText = msg;
+      box.className = `fixed top-20 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full shadow-xl text-xs font-bold text-white transition-all duration-300 text-center max-w-[90%] ${
+        isError ? 'bg-[#7B1E3A]' : 'bg-emerald-700'
+      }`;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function loadLocalData() {
+      try {
+        const savedAdmin = localStorage.getItem(LOCAL_ADMIN_KEY);
+        if (savedAdmin) adminConfig = JSON.parse(savedAdmin);
+        const savedMembers = localStorage.getItem(LOCAL_MEMBERS_KEY);
+        if (savedMembers) membersList = JSON.parse(savedMembers);
+        const savedEntries = localStorage.getItem(LOCAL_ENTRIES_KEY);
+        if (savedEntries) entriesList = JSON.parse(savedEntries);
+      } catch (e) {
+        console.error('Local data load error:', e);
+      }
+    }
+
+    function saveLocalMembers() {
+      try { localStorage.setItem(LOCAL_MEMBERS_KEY, JSON.stringify(membersList)); } catch (e) {}
+      if (db) db.ref('chopda/membersList').set(membersList).catch(() => setSyncStatus('error', 'ऑफ़लाइन'));
+    }
+
+    function saveLocalEntries() {
+      try { localStorage.setItem(LOCAL_ENTRIES_KEY, JSON.stringify(entriesList)); } catch (e) {}
+      if (db) db.ref('chopda/entriesList').set(entriesList).catch(() => setSyncStatus('error', 'ऑफ़लाइन'));
+    }
+
+    function saveLocalAdmin() {
+      try { localStorage.setItem(LOCAL_ADMIN_KEY, JSON.stringify(adminConfig)); } catch (e) {}
+      if (db) db.ref('chopda/adminConfig').set(adminConfig).catch(() => setSyncStatus('error', 'ऑफ़लाइन'));
+    }
+
+    function startFirebaseLiveSync() {
+      if (!db) {
+        setSyncStatus('local', 'ऑफ़लाइन मोड');
+        return;
+      }
+      setSyncStatus('syncing', 'लाइव कनेक्ट हो रहा है...');
+
+      db.ref('.info/connected').on('value', (snap) => {
+        if (snap.val() === true) {
+          setSyncStatus('synced', 'लाइव सिंक चालू');
+        } else {
+          setSyncStatus('syncing', 'ऑफ़लाइन - लोकल सेव चालू');
+        }
+      });
+
+      db.ref('chopda/adminConfig').on('value', (snap) => {
+        const data = snap.val();
+        if (data && data.mobile) {
+          adminConfig = data;
+          try { localStorage.setItem(LOCAL_ADMIN_KEY, JSON.stringify(adminConfig)); } catch (e) {}
+        }
+      });
+
+      db.ref('chopda/membersList').on('value', (snap) => {
+        const data = snap.val();
+        if (data) {
+          membersList = Array.isArray(data) ? data.filter(Boolean) : Object.values(data);
+          try { localStorage.setItem(LOCAL_MEMBERS_KEY, JSON.stringify(membersList)); } catch (e) {}
+          refreshCurrentView();
+        }
+      });
+
+      db.ref('chopda/entriesList').on('value', (snap) => {
+        const data = snap.val();
+        if (data) {
+          entriesList = Array.isArray(data) ? data.filter(Boolean) : Object.values(data);
+          try { localStorage.setItem(LOCAL_ENTRIES_KEY, JSON.stringify(entriesList)); } catch (e) {}
+          refreshCurrentView();
+        }
+      });
+    }
+
+    function exportBackupData() {
+      const backupObj = { app: 'jay-varai-maa-chopda', exportedAt: new Date().toISOString(), adminConfig, membersList, entriesList };
+      const blob = new Blob([JSON.stringify(backupObj, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `chopda-backup-${getTodayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('बैकअप फाइल डाउनलोड हो गई!');
+    }
+
+    function importBackupData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (data.membersList && data.entriesList) {
+            membersList = data.membersList;
+            entriesList = data.entriesList;
+            if (data.adminConfig) adminConfig = data.adminConfig;
+            saveLocalMembers();
+            saveLocalEntries();
+            saveLocalAdmin();
+            closeSettingsModal();
+            refreshCurrentView();
+            showToast('सारा डेटा रिस्टोर और लाइव सिंक हो गया!');
+          } else {
+            showToast('यह सही बैकअप फाइल नहीं है!', true);
+          }
+        } catch (err) {
+          showToast('फाइल पढ़ने में समस्या आई!', true);
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function initApp() {
+      loadLocalData();
+      loadSessionAndRender();
+      startFirebaseLiveSync();
+    }
+
+    function loadSessionAndRender() {
+      try {
+        const saved = localStorage.getItem(SESSION_KEY);
+        if (saved) sessionUser = JSON.parse(saved);
+      } catch (e) { sessionUser = null; }
+
+      if (sessionUser && sessionUser.id) {
+        applyLoggedInUI();
+      } else {
+        hideAllViews();
+        document.getElementById('loginView').classList.remove('hidden');
+        document.getElementById('headerSettingsBtn').classList.add('hidden');
+      }
+    }
+
+    function hideAllViews() {
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('adminHomeView').classList.add('hidden');
+      document.getElementById('categoryListView').classList.add('hidden');
+      document.getElementById('chopdaDetailView').classList.add('hidden');
+    }
+
+    function applyLoggedInUI() {
+      const isAdmin = sessionUser.role === 'admin';
+      document.getElementById('headerSettingsBtn').classList.remove('hidden');
+      document.getElementById('loggedUserNameText').innerText = sessionUser.name || '';
+      document.getElementById('changePinForm').classList.toggle('hidden', !isAdmin);
+      document.getElementById('backupRestoreSection').classList.toggle('hidden', !isAdmin);
+
+      if (isAdmin) {
+        showAdminHome();
+      } else {
+        activeCategory = sessionUser.category || 'karigar';
+        openMemberChopda(sessionUser.id);
+      }
+    }
+
+    function refreshCurrentView() {
+      if (!sessionUser) return;
+      if (sessionUser.role === 'admin') {
+        if (!document.getElementById('chopdaDetailView').classList.contains('hidden') && selectedMemberId) {
+          renderChopdaDetail(selectedMemberId);
+        } else if (!document.getElementById('categoryListView').classList.contains('hidden')) {
+          renderCategoryList();
+        } else {
+          renderAdminHome();
+        }
+      } else {
+        renderChopdaDetail(sessionUser.id);
+      }
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const mobile = document.getElementById('loginMobile').value.trim();
+      const pin = document.getElementById('loginPin').value.trim();
+
+      if (mobile === String(adminConfig.mobile) && pin === String(adminConfig.password)) {
+        sessionUser = { id: 'admin', name: adminConfig.name || 'मालिक (Admin)', mobile, role: 'admin' };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(sessionUser));
+        applyLoggedInUI();
+        showToast('स्वागत है! आपका चोपड़ा खुल गया।');
+        return;
+      }
+
+      const found = membersList.find(m => String(m.mobile).trim() === mobile && String(m.password).trim() === pin);
+      if (found) {
+        sessionUser = { id: found.id, name: found.name, mobile: found.mobile, category: found.category || 'karigar', role: 'member' };
+        localStorage.setItem(SESSION_KEY, JSON.stringify(sessionUser));
+        applyLoggedInUI();
+        showToast(`नमस्ते ${found.name}, आपका चोपड़ा खुल गया।`);
+        return;
+      }
+
+      showToast('गलत मोबाइल नंबर या PIN! कृपया फिर से जांचें।', true);
+    }
+
+    function explicitLogout() {
+      localStorage.removeItem(SESSION_KEY);
+      sessionUser = null;
+      selectedMemberId = null;
+      closeSettingsModal();
+      document.getElementById('loginMobile').value = '';
+      document.getElementById('loginPin').value = '';
+      hideAllViews();
+      document.getElementById('loginView').classList.remove('hidden');
+      document.getElementById('headerSettingsBtn').classList.add('hidden');
+      showToast('आप सुरक्षित लॉगआउट हो गए।');
+    }
+
+    function isWithin90Days(dateISO) {
+      if (!dateISO) return false;
+      const d = new Date(dateISO);
+      const ninetyDaysAgo = new Date();
+      ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
+      return d >= ninetyDaysAgo;
+    }
+
+    function formatShortDate(dateISO) {
+      if (!dateISO) return '';
+      const p = dateISO.split('-');
+      return p.length === 3 ? `${p[2]}/${p[1]}` : dateISO;
+    }
+
+    function getMemberSummary(memberId, useThreeMonthFilter = true) {
+      const mEntries = entriesList.filter(e => e.karigarId === memberId && (!useThreeMonthFilter || isWithin90Days(e.dateISO)));
+      const totalWork = mEntries.filter(e => e.type === 'work').reduce((s, e) => s + Number(e.amount || 0), 0);
+      const totalPaid = mEntries.filter(e => e.type === 'payment').reduce((s, e) => s + Number(e.amount || 0), 0);
+      mEntries.sort((a, b) => (b.dateISO || '').localeCompare(a.dateISO || '') || (b.timestamp || 0) - (a.timestamp || 0));
+      return { totalWork, totalPaid, balance: totalWork - totalPaid, entries: mEntries };
+    }
+
+    function setHistoryFilter(is90) {
+      filter90DaysActive = is90;
+      document.getElementById('filter90Btn').className = is90 ? 'px-3 py-1 rounded-full text-[11px] font-bold bg-[#7B1E3A] text-white transition' : 'px-3 py-1 rounded-full text-[11px] font-bold bg-stone-200 text-stone-700 transition';
+      document.getElementById('filterAllBtn').className = !is90 ? 'px-3 py-1 rounded-full text-[11px] font-bold bg-[#7B1E3A] text-white transition' : 'px-3 py-1 rounded-full text-[11px] font-bold bg-stone-200 text-stone-700 transition';
+      if (selectedMemberId) renderChopdaDetail(selectedMemberId);
+    }
+
+    function showAdminHome() {
+      selectedMemberId = null;
+      hideAllViews();
+      document.getElementById('adminHomeView').classList.remove('hidden');
+      renderAdminHome();
+    }
+
+    function renderAdminHome() {
+      ['karigar', 'party', 'siroski', 'lace'].forEach(cat => {
+        const count = membersList.filter(m => (m.category || 'karigar') === cat).length;
+        const el = document.getElementById(`count-${cat}`);
+        if (el) el.innerText = `${count} मेंबर`;
+      });
+
+      let kWork = 0, kPaid = 0;
+      membersList.filter(m => (m.category || 'karigar') === 'karigar').forEach(k => {
+        const s = getMemberSummary(k.id, true);
+        kWork += s.totalWork;
+        kPaid += s.totalPaid;
+      });
+      document.getElementById('homeKarigarWork').innerText = '₹' + kWork.toLocaleString('en-IN');
+      document.getElementById('homeKarigarPaid').innerText = '₹' + kPaid.toLocaleString('en-IN');
+      document.getElementById('homeKarigarBalance').innerText = '₹' + (kWork - kPaid).toLocaleString('en-IN');
+    }
+
+    function openCategory(cat) {
+      activeCategory = cat;
+      selectedMemberId = null;
+      document.getElementById('memberSearchInput').value = '';
+      hideAllViews();
+      document.getElementById('categoryListView').classList.remove('hidden');
+      renderCategoryList();
+    }
+
+    function renderCategoryList() {
+      const meta = CATEGORY_META[activeCategory] || CATEGORY_META.karigar;
+      document.getElementById('categoryTitleBadge').innerText = meta.label;
+      document.getElementById('categoryIndexLabel').innerText = meta.indexTitle;
+
+      const searchText = (document.getElementById('memberSearchInput').value || '').trim().toLowerCase();
+      const catMembers = membersList.filter(m => (m.category || 'karigar') === activeCategory);
+      const filtered = catMembers.filter(m => (m.name || '').toLowerCase().includes(searchText) || (m.mobile || '').includes(searchText));
+
+      document.getElementById('memberCountBadge').innerText = `${filtered.length} खाते`;
+      const container = document.getElementById('memberListContainer');
+
+      if (catMembers.length === 0) {
+        container.innerHTML = `<div class="px-5 py-10 text-center text-stone-500 text-sm leading-relaxed">अभी <b>${meta.label}</b> सेक्शन में कोई मेंबर नहीं है।<br>ऊपर <b>"+ नया मेंबर जोड़ें"</b> दबाकर पहला नाम जोड़ें।</div>`;
+        return;
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="p-8 text-center text-stone-400 text-sm">इस नाम से कोई खाता नहीं मिला।</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((m, i) => {
+        const s = getMemberSummary(m.id, meta.isThreeMonth);
+        return `
+          <div onclick="openMemberChopda('${m.id}')" class="chopda-row px-4 py-3.5 flex items-center justify-between cursor-pointer active:bg-amber-100/50">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-full bg-rose-100 text-[#7B1E3A] text-xs font-extrabold flex items-center justify-center shrink-0">${i + 1}</span>
+              <div>
+                <div class="font-bold text-stone-900 text-base leading-tight">${escapeHtml(m.name)}</div>
+                <div class="text-xs text-stone-500 mt-0.5">${escapeHtml(m.mobile)}</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] font-bold text-stone-400">${meta.isThreeMonth ? '90 दिन बाकी' : 'कुल बाकी'}</div>
+              <div class="font-extrabold text-base ${s.balance >= 0 ? 'text-[#7B1E3A]' : 'text-emerald-700'}">₹${s.balance.toLocaleString('en-IN')}</div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function openMemberChopda(memberId) {
+      selectedMemberId = memberId;
+      filter90DaysActive = true;
+      hideAllViews();
+      document.getElementById('chopdaDetailView').classList.remove('hidden');
+      resetEntryForms();
+      setHistoryFilter(true);
+    }
+
+    function backFromChopda() {
+      if (sessionUser && sessionUser.role === 'admin') openCategory(activeCategory);
+    }
+
+    function renderChopdaDetail(memberId) {
+      const isAdmin = sessionUser && sessionUser.role === 'admin';
+      const member = membersList.find(m => m.id === memberId) || (sessionUser && sessionUser.id === memberId ? sessionUser : null);
+      if (!member) return;
+
+      const cat = member.category || activeCategory || 'karigar';
+      const meta = CATEGORY_META[cat] || CATEGORY_META.karigar;
+      const isLace = !!meta.isLace;
+      activeCategory = cat;
+
+      document.getElementById('backToCategoryBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('adminEntrySection').classList.toggle('hidden', !isAdmin);
+      document.getElementById('whatsappBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('editMemberBtn').classList.toggle('hidden', !isAdmin);
+      document.getElementById('historyToggleBar').classList.toggle('hidden', !meta.isThreeMonth);
+
+      // लेस वाले के लिए टैब व फॉर्म बदलें
+      document.getElementById('tabWorkBtn').innerText = isLace ? '+ बिल एंट्री' : '+ साड़ी एंट्री';
+      document.getElementById('normalWorkInputs').classList.toggle('hidden', isLace);
+      document.getElementById('laceBillInputs').classList.toggle('hidden', !isLace);
+      document.getElementById('liveTotalLabel').innerText = isLace ? 'बिल अमाउंट:' : 'टोटल:';
+      document.getElementById('workNote').placeholder = isLace ? 'नोट / विवरण (वैकल्पिक, जैसे: गोल्डन लेस, पैकिंग...)' : 'नोट / विवरण (वैकल्पिक, जैसे: लाल लेस, सिरोस्की वर्क...)';
+
+      // टेबल हेडर बदलें
+      const headerEl = document.getElementById('ledgerTableHeader');
+      if (isLace) {
+        headerEl.innerHTML = `
+          <div class="col-span-4 text-left">बिल नं.</div>
+          <div class="col-span-3 chopda-margin-line">डेट</div>
+          <div class="col-span-5 text-right">अमाउंट</div>`;
+      } else {
+        headerEl.innerHTML = `
+          <div class="col-span-3 text-left">साड़ी</div>
+          <div class="col-span-3 chopda-margin-line">भाव</div>
+          <div class="col-span-2">डेट</div>
+          <div class="col-span-4 text-right">टोटल</div>`;
+      }
+
+      document.getElementById('detailCategoryLabel').innerText = meta.badge;
+      document.getElementById('detailName').innerText = member.name;
+      document.getElementById('detailMobile').innerHTML = `<i class="fa-solid fa-phone mr-1"></i> ${escapeHtml(member.mobile)}`;
+
+      const useFilter = meta.isThreeMonth && filter90DaysActive;
+      document.getElementById('detailTopBalanceLabel').innerText = useFilter ? '90 दिन का बाकी' : 'कुल बाकी';
+      const s = getMemberSummary(memberId, useFilter);
+      document.getElementById('detailTopBalance').innerText = '₹' + s.balance.toLocaleString('en-IN');
+
+      const container = document.getElementById('ledgerEntriesContainer');
+      if (s.entries.length === 0) {
+        container.innerHTML = `<div class="px-5 py-12 text-center text-stone-400 text-sm">अभी इस अवधि में कोई एंट्री नहीं लिखी गई है।</div>`;
+      } else {
+        container.innerHTML = s.entries.map(e => {
+          const shortDate = formatShortDate(e.dateISO);
+          const noteHtml = e.note ? `<div class="text-[10px] font-medium text-stone-500 truncate mt-0.5"><i class="fa-regular fa-note-sticky mr-0.5"></i> ${escapeHtml(e.note)}</div>` : '';
+          const actionIcons = isAdmin ? `
+            <span class="entry-action-btns inline-flex items-center gap-1.5 ml-2 shrink-0">
+              <button onclick="startEditEntry('${e.id}')" class="text-[11px] text-sky-600 hover:text-sky-800" title="बदलें"><i class="fa-solid fa-pen"></i></button>
+              <button onclick="askDeleteEntry('${e.id}')" class="text-[11px] text-rose-400 hover:text-[#7B1E3A]" title="हटाएं"><i class="fa-solid fa-trash-can"></i></button>
+            </span>` : '';
+
+          if (isLace) {
+            if (e.type === 'work') {
+              const billDisplay = e.billNo ? escapeHtml(e.billNo) : '-';
+              return `
+                <div class="chopda-row px-4 py-2.5 text-sm">
+                  <div class="grid grid-cols-12 items-center text-center">
+                    <div class="col-span-4 text-left font-bold text-stone-800">${billDisplay}</div>
+                    <div class="col-span-3 chopda-margin-line text-xs font-semibold text-stone-500">${shortDate}</div>
+                    <div class="col-span-5 text-right font-extrabold text-emerald-700 flex items-center justify-end"><span>₹${Number(e.amount).toLocaleString('en-IN')}</span>${actionIcons}</div>
+                  </div>
+                  ${noteHtml}
+                </div>`;
+            } else {
+              return `
+                <div class="chopda-row px-4 py-2.5 text-sm bg-rose-50/40">
+                  <div class="grid grid-cols-12 items-center text-center">
+                    <div class="col-span-4 text-left font-bold text-[#7B1E3A]">पेमेंट</div>
+                    <div class="col-span-3 chopda-margin-line text-xs font-semibold text-stone-500">${shortDate}</div>
+                    <div class="col-span-5 text-right font-extrabold text-[#7B1E3A] flex items-center justify-end"><span>-₹${Number(e.amount).toLocaleString('en-IN')}</span>${actionIcons}</div>
+                  </div>
+                  ${noteHtml}
+                </div>`;
+            }
+          } else {
+            if (e.type === 'work') {
+              return `
+                <div class="chopda-row px-4 py-2.5 text-sm">
+                  <div class="grid grid-cols-12 items-center text-center">
+                    <div class="col-span-3 text-left font-bold text-stone-800">${e.qty}</div>
+                    <div class="col-span-3 chopda-margin-line font-semibold text-stone-700">₹${e.rate}</div>
+                    <div class="col-span-2 text-xs font-semibold text-stone-500">${shortDate}</div>
+                    <div class="col-span-4 text-right font-extrabold text-emerald-700 flex items-center justify-end"><span>₹${Number(e.amount).toLocaleString('en-IN')}</span>${actionIcons}</div>
+                  </div>
+                  ${noteHtml}
+                </div>`;
+            } else {
+              return `
+                <div class="chopda-row px-4 py-2.5 text-sm bg-rose-50/40">
+                  <div class="grid grid-cols-12 items-center text-center">
+                    <div class="col-span-3 text-left font-bold text-[#7B1E3A]">पेमेंट</div>
+                    <div class="col-span-3 chopda-margin-line text-stone-400 font-bold">-</div>
+                    <div class="col-span-2 text-xs font-semibold text-stone-500">${shortDate}</div>
+                    <div class="col-span-4 text-right font-extrabold text-[#7B1E3A] flex items-center justify-end"><span>-₹${Number(e.amount).toLocaleString('en-IN')}</span>${actionIcons}</div>
+                  </div>
+                  ${noteHtml}
+                </div>`;
+            }
+          }
+        }).join('');
+      }
+
+      const footer = document.getElementById('ledgerBottomFooter');
+      if (meta.isThreeMonth) {
+        footer.innerHTML = `
+          <div class="text-[11px] font-bold text-[#7B1E3A] mb-2 flex items-center justify-between">
+            <span><i class="fa-solid fa-calculator mr-1"></i> ${useFilter ? 'पिछले 3 महीने (90 दिन)' : 'संपूर्ण अवधि (All History)'} का कुल हिसाब</span>
+            <span class="bg-amber-200/80 px-2 py-0.5 rounded-full text-[10px]">ऑटो टोटल</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-[#FFFBF2] rounded-xl py-2 px-1"><div class="text-[10px] font-bold text-stone-500">कुल काम</div><div class="text-sm font-extrabold text-emerald-700">₹${s.totalWork.toLocaleString('en-IN')}</div></div>
+            <div class="bg-[#FFFBF2] rounded-xl py-2 px-1"><div class="text-[10px] font-bold text-stone-500">दिया गया</div><div class="text-sm font-extrabold text-amber-700">₹${s.totalPaid.toLocaleString('en-IN')}</div></div>
+            <div class="bg-[#7B1E3A] text-white rounded-xl py-2 px-1 shadow-sm"><div class="text-[10px] font-bold text-amber-200">बाकी टोटल</div><div class="text-base font-extrabold">₹${s.balance.toLocaleString('en-IN')}</div></div>
+          </div>`;
+      } else if (isLace) {
+        footer.innerHTML = `
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="bg-[#FFFBF2] rounded-xl py-2 px-1"><div class="text-[10px] font-bold text-stone-500">कुल बिल</div><div class="text-sm font-extrabold text-emerald-700">₹${s.totalWork.toLocaleString('en-IN')}</div></div>
+            <div class="bg-[#FFFBF2] rounded-xl py-2 px-1"><div class="text-[10px] font-bold text-stone-500">दिया गया</div><div class="text-sm font-extrabold text-amber-700">₹${s.totalPaid.toLocaleString('en-IN')}</div></div>
+            <div class="bg-[#7B1E3A] text-white rounded-xl py-2 px-1 shadow-sm"><div class="text-[10px] font-bold text-amber-200">बाकी टोटल</div><div class="text-base font-extrabold">₹${s.balance.toLocaleString('en-IN')}</div></div>
+          </div>`;
+      } else {
+        footer.innerHTML = `<div class="flex items-center justify-between"><div class="text-xs font-bold text-[#7B1E3A]">कुल बाकी टोटल (${meta.label})</div><div class="text-xl font-extrabold text-[#7B1E3A]">₹${s.balance.toLocaleString('en-IN')}</div></div>`;
+      }
+    }
+
+    function switchEntryTab(tab) {
+      const workForm = document.getElementById('workEntryForm');
+      const payForm = document.getElementById('paymentEntryForm');
+      document.getElementById('tabWorkBtn').className = tab === 'work' ? 'flex-1 py-2 rounded-full text-xs font-bold bg-[#7B1E3A] text-white shadow-sm transition' : 'flex-1 py-2 rounded-full text-xs font-bold bg-stone-200 text-stone-700 transition';
+      document.getElementById('tabPayBtn').className = tab === 'payment' ? 'flex-1 py-2 rounded-full text-xs font-bold bg-amber-600 text-white shadow-sm transition' : 'flex-1 py-2 rounded-full text-xs font-bold bg-stone-200 text-stone-700 transition';
+      workForm.classList.toggle('hidden', tab !== 'work');
+      payForm.classList.toggle('hidden', tab !== 'payment');
+    }
+
+    function updateLiveTotal() {
+      const isLace = (CATEGORY_META[activeCategory] || {}).isLace;
+      if (isLace) {
+        const amt = Number(document.getElementById('laceAmount').value) || 0;
+        document.getElementById('liveWorkTotal').innerText = '₹' + amt.toLocaleString('en-IN');
+      } else {
+        const qty = Number(document.getElementById('workQty').value) || 0;
+        const rate = Number(document.getElementById('workRate').value) || 0;
+        document.getElementById('liveWorkTotal').innerText = '₹' + (qty * rate).toLocaleString('en-IN');
+      }
+    }
+
+    function resetEntryForms() {
+      const today = getTodayISO();
+      document.getElementById('editingEntryId').value = '';
+      document.getElementById('workQty').value = '';
+      document.getElementById('workRate').value = '';
+      document.getElementById('workDate').value = today;
+      document.getElementById('laceBillNo').value = '';
+      document.getElementById('laceAmount').value = '';
+      document.getElementById('laceDate').value = today;
+      document.getElementById('workNote').value = '';
+      document.getElementById('liveWorkTotal').innerText = '₹0';
+      document.getElementById('saveWorkBtn').innerHTML = '<i class="fa-solid fa-check mr-1"></i> जमा करें';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+      document.getElementById('payAmount').value = '';
+      document.getElementById('payDate').value = today;
+      document.getElementById('payNote').value = '';
+      document.getElementById('savePayBtn').innerHTML = '<i class="fa-solid fa-check mr-1"></i> पेमेंट घटाएं';
+      document.getElementById('cancelPayEditBtn').classList.add('hidden');
+    }
+
+    function startEditEntry(entryId) {
+      const entry = entriesList.find(item => item.id === entryId);
+      if (!entry) return;
+      const isLace = (CATEGORY_META[activeCategory] || {}).isLace;
+      document.getElementById('editingEntryId').value = entry.id;
+      if (entry.type === 'work') {
+        switchEntryTab('work');
+        if (isLace) {
+          document.getElementById('laceBillNo').value = entry.billNo || '';
+          document.getElementById('laceAmount').value = entry.amount || '';
+          document.getElementById('laceDate').value = entry.dateISO || getTodayISO();
+        } else {
+          document.getElementById('workQty').value = entry.qty;
+          document.getElementById('workRate').value = entry.rate;
+          document.getElementById('workDate').value = entry.dateISO || getTodayISO();
+        }
+        document.getElementById('workNote').value = entry.note || '';
+        updateLiveTotal();
+        document.getElementById('saveWorkBtn').innerHTML = '<i class="fa-solid fa-check mr-1"></i> अपडेट करें';
+        document.getElementById('cancelEditBtn').classList.remove('hidden');
+      } else {
+        switchEntryTab('payment');
+        document.getElementById('payAmount').value = entry.amount;
+        document.getElementById('payDate').value = entry.dateISO || getTodayISO();
+        document.getElementById('payNote').value = entry.note || '';
+        document.getElementById('savePayBtn').innerHTML = '<i class="fa-solid fa-check mr-1"></i> अपडेट करें';
+        document.getElementById('cancelPayEditBtn').classList.remove('hidden');
+      }
+      document.getElementById('adminEntrySection').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function saveWorkEntry(e) {
+      e.preventDefault();
+      if (!selectedMemberId) return;
+      const isLace = (CATEGORY_META[activeCategory] || {}).isLace;
+      const editId = document.getElementById('editingEntryId').value;
+      const note = document.getElementById('workNote').value.trim();
+
+      if (isLace) {
+        const billNo = document.getElementById('laceBillNo').value.trim();
+        const amount = Number(document.getElementById('laceAmount').value);
+        const dateISO = document.getElementById('laceDate').value || getTodayISO();
+        if (!billNo) { showToast('कृपया बिल नंबर लिखें!', true); return; }
+        if (!amount || amount <= 0) { showToast('कृपया सही अमाउंट डालें!', true); return; }
+
+        if (editId) {
+          const idx = entriesList.findIndex(item => item.id === editId);
+          if (idx !== -1) {
+            entriesList[idx] = { ...entriesList[idx], billNo, amount, dateISO, note };
+            showToast('बिल एंट्री अपडेट हो गई!');
+          }
+        } else {
+          entriesList.push({ id: 'e_' + Date.now() + '_' + Math.floor(Math.random() * 1000), karigarId: selectedMemberId, type: 'work', billNo, amount, dateISO, note, timestamp: Date.now() });
+          showToast(`सेव हो गया! बिल #${billNo} = ₹${amount}`);
+        }
+      } else {
+        const qty = Number(document.getElementById('workQty').value);
+        const rate = Number(document.getElementById('workRate').value);
+        const dateISO = document.getElementById('workDate').value || getTodayISO();
+        if (!qty || qty <= 0 || !rate || rate <= 0) { showToast('कृपया साड़ी और भाव सही भरें!', true); return; }
+        const amount = qty * rate;
+
+        if (editId) {
+          const idx = entriesList.findIndex(item => item.id === editId);
+          if (idx !== -1) {
+            entriesList[idx] = { ...entriesList[idx], qty, rate, amount, dateISO, note };
+            showToast('एंट्री अपडेट हो गई!');
+          }
+        } else {
+          entriesList.push({ id: 'e_' + Date.now() + '_' + Math.floor(Math.random() * 1000), karigarId: selectedMemberId, type: 'work', qty, rate, amount, dateISO, note, timestamp: Date.now() });
+          showToast(`सेव हो गया! ${qty} × ₹${rate} = ₹${amount}`);
+        }
+      }
+
+      saveLocalEntries();
+      resetEntryForms();
+      refreshCurrentView();
+    }
+
+    function savePaymentEntry(e) {
+      e.preventDefault();
+      if (!selectedMemberId) return;
+      const editId = document.getElementById('editingEntryId').value;
+      const amount = Number(document.getElementById('payAmount').value);
+      const dateISO = document.getElementById('payDate').value || getTodayISO();
+      const note = document.getElementById('payNote').value.trim();
+
+      if (editId) {
+        const idx = entriesList.findIndex(item => item.id === editId);
+        if (idx !== -1) {
+          entriesList[idx] = { ...entriesList[idx], amount, dateISO, note };
+          showToast('पेमेंट अपडेट हो गया!');
+        }
+      } else {
+        entriesList.push({ id: 'e_' + Date.now() + '_' + Math.floor(Math.random() * 1000), karigarId: selectedMemberId, type: 'payment', amount, dateISO, note, timestamp: Date.now() });
+        showToast(`पेमेंट ₹${amount} घट गया!`);
+      }
+      saveLocalEntries();
+      resetEntryForms();
+      refreshCurrentView();
+    }
+
+    function askDeleteEntry(entryId) {
+      pendingDeleteId = entryId;
+      pendingDeleteType = 'entry';
+      document.getElementById('deleteConfirmTitle').innerText = 'क्या यह एंट्री हटाना चाहते हैं?';
+      const m = document.getElementById('deleteConfirmModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function askDeleteMember() {
+      if (!selectedMemberId) return;
+      closeEditMemberModal();
+      pendingDeleteId = selectedMemberId;
+      pendingDeleteType = 'member';
+      document.getElementById('deleteConfirmTitle').innerText = 'क्या यह पूरा खाता और इसकी सभी एंट्री हटाना चाहते हैं?';
+      const m = document.getElementById('deleteConfirmModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeDeleteModal() {
+      pendingDeleteId = null;
+      const m = document.getElementById('deleteConfirmModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function confirmDeleteAction() {
+      if (!pendingDeleteId) return;
+      if (pendingDeleteType === 'member') {
+        membersList = membersList.filter(item => item.id !== pendingDeleteId);
+        entriesList = entriesList.filter(item => item.karigarId !== pendingDeleteId);
+        saveLocalMembers(); saveLocalEntries(); closeDeleteModal();
+        showToast('खाता हमेशा के लिए हटा दिया गया।');
+        openCategory(activeCategory);
+      } else {
+        entriesList = entriesList.filter(item => item.id !== pendingDeleteId);
+        saveLocalEntries(); closeDeleteModal();
+        showToast('एंट्री हटा दी गई।');
+        refreshCurrentView();
+      }
+    }
+
+    function openAddMemberModal() {
+      const meta = CATEGORY_META[activeCategory] || CATEGORY_META.karigar;
+      document.getElementById('addMemberModalTitle').innerText = `नया ${meta.label} मेंबर जोड़ें`;
+      const m = document.getElementById('addMemberModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeAddMemberModal() {
+      const m = document.getElementById('addMemberModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function handleAddMember(e) {
+      e.preventDefault();
+      const name = document.getElementById('newMemberName').value.trim();
+      const mobile = document.getElementById('newMemberMobile').value.trim();
+      const password = document.getElementById('newMemberPin').value.trim();
+      if (!name || !mobile || !password) { showToast('कृपया नाम, मोबाइल नंबर और PIN सभी भरें!', true); return; }
+      if (membersList.some(m => String(m.mobile) === mobile) || mobile === String(adminConfig.mobile)) { showToast('यह मोबाइल नंबर पहले से जुड़ा हुआ है!', true); return; }
+
+      membersList.push({ id: 'm_' + Date.now() + '_' + Math.floor(Math.random() * 1000), name, mobile, password, category: activeCategory, createdAt: new Date().toISOString() });
+      membersList.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'hi'));
+      saveLocalMembers();
+      document.getElementById('newMemberName').value = '';
+      document.getElementById('newMemberMobile').value = '';
+      document.getElementById('newMemberPin').value = '';
+      closeAddMemberModal();
+      showToast(`${name} का खाता सेव और लाइव सिंक हो गया!`);
+      refreshCurrentView();
+    }
+
+    function openEditMemberModal() {
+      const member = membersList.find(m => m.id === selectedMemberId);
+      if (!member) return;
+      document.getElementById('editMemberName').value = member.name || '';
+      document.getElementById('editMemberMobile').value = member.mobile || '';
+      document.getElementById('editMemberPin').value = member.password || '';
+      const m = document.getElementById('editMemberModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeEditMemberModal() {
+      const m = document.getElementById('editMemberModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function handleUpdateMember(e) {
+      e.preventDefault();
+      const idx = membersList.findIndex(m => m.id === selectedMemberId);
+      if (idx === -1) return;
+      const name = document.getElementById('editMemberName').value.trim();
+      const mobile = document.getElementById('editMemberMobile').value.trim();
+      const password = document.getElementById('editMemberPin').value.trim();
+      if (membersList.some(m => m.id !== selectedMemberId && String(m.mobile) === mobile) || mobile === String(adminConfig.mobile)) { showToast('यह मोबाइल नंबर किसी और खाते में है!', true); return; }
+
+      membersList[idx] = { ...membersList[idx], name, mobile, password };
+      membersList.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'hi'));
+      saveLocalMembers();
+      closeEditMemberModal();
+      showToast('मेंबर जानकारी और PIN अपडेट हो गया!');
+      refreshCurrentView();
+    }
+
+    function openSettingsModal() {
+      const m = document.getElementById('settingsModal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      const m = document.getElementById('settingsModal');
+      m.classList.add('hidden'); m.classList.remove('flex');
+    }
+
+    function handleChangeAdminPin(e) {
+      e.preventDefault();
+      const newPin = document.getElementById('newAdminPin').value.trim();
+      if (!newPin) return;
+      adminConfig.password = newPin;
+      saveLocalAdmin();
+      document.getElementById('newAdminPin').value = '';
+      showToast('नया Admin PIN सेव हो गया!');
+    }
+
+    function printChopdaSlip() { window.print(); }
+
+    function shareOnWhatsApp() {
+      const member = membersList.find(m => m.id === selectedMemberId);
+      if (!member) return;
+      const meta = CATEGORY_META[member.category || 'karigar'] || CATEGORY_META.karigar;
+      const useFilter = meta.isThreeMonth && filter90DaysActive;
+      const s = getMemberSummary(member.id, useFilter);
+      const labelPeriod = useFilter ? '(पिछले 90 दिन)' : '(पूरा हिसाब)';
+      const workLabel = meta.isLace ? 'कुल बिल' : 'कुल काम';
+      const text = `*जय वरई मां स्टिचिंग - ${meta.label} हिसाब ${labelPeriod}*%0Aनाम: *${member.name}*%0A${workLabel}: ₹${s.totalWork.toLocaleString('en-IN')}%0Aदिया गया पेमेंट: ₹${s.totalPaid.toLocaleString('en-IN')}%0A*कुल बाकी पेमेंट: ₹${s.balance.toLocaleString('en-IN')}*`;
+      const phone = member.mobile.length === 10 ? '91' + member.mobile : member.mobile;
+      window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
