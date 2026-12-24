@@ -1399,5 +1399,60 @@
 
     window.addEventListener('DOMContentLoaded', initApp);
   </script>
+  <style>
+  #vFab{position:fixed;bottom:20px;right:20px;z-index:45;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#7B1E3A,#B82954);color:#fff;border:2px solid #F5D76E;box-shadow:0 8px 22px rgba(123,30,58,.45);display:none;align-items:center;justify-content:center;font-size:24px}
+  #vFab.on{background:#DC2626;animation:vp 1.1s infinite}
+  @keyframes vp{0%{box-shadow:0 0 0 0 rgba(220,38,38,.55)}100%{box-shadow:0 0 0 18px rgba(220,38,38,0)}}
+  #vBox{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:60;display:none;align-items:center;justify-content:center;padding:16px}
+  #vCard{background:#FFFBF2;border-left:6px solid #7B1E3A;border-radius:20px;padding:22px;width:100%;max-width:330px;text-align:center}
+</style>
+<button id="vFab" onclick="vToggle()"><i id="vIco" class="fa-solid fa-microphone"></i></button>
+<div id="vBox"><div id="vCard">
+  <div style="font-weight:800;color:#7B1E3A;font-size:17px">सुन रहा हूँ...</div>
+  <div id="vTxt" style="margin:14px 0;padding:10px;background:#FEF3C7;border-radius:12px;font-weight:700;min-height:42px">—</div>
+  <button onclick="vStop(true)" style="padding:8px 22px;border-radius:99px;border:0;background:#E7E5E4;font-weight:700;font-size:12px">बंद करें</button>
+</div></div>
+<script>
+let vRec=null,vOn=false,vLast='';
+const vWords={'एक':1,'दो':2,'तीन':3,'चार':4,'पांच':5,'पाँच':5,'छह':6,'सात':7,'आठ':8,'नौ':9,'दस':10,'पंद्रह':15,'बीस':20,'पच्चीस':25,'तीस':30,'चालीस':40,'पचास':50,'साठ':60,'सत्तर':70,'अस्सी':80,'नब्बे':90,'सौ':100,'ढाई':2.5};
+setInterval(()=>{const b=document.getElementById('vFab');if(b)b.style.display=(typeof sessionUser!=='undefined'&&sessionUser&&sessionUser.role==='admin')?'flex':'none';},700);
+function vSpeak(t){try{if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='hi-IN';speechSynthesis.speak(u);}}catch(e){}}
+function vToggle(){vOn?vStop(true):vStart();}
+function vStart(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return showToast('माइक सपोर्ट नहीं है',true);
+  vRec=new SR();vRec.lang='hi-IN';vRec.interimResults=true;vLast='';vOn=true;
+  document.getElementById('vFab').classList.add('on');document.getElementById('vIco').className='fa-solid fa-stop';
+  document.getElementById('vTxt').innerText='बोलिए...';document.getElementById('vBox').style.display='flex';
+  vRec.onresult=e=>{let s='';for(let i=0;i<e.results.length;i++)s+=e.results[i][0].transcript;vLast=s.trim();document.getElementById('vTxt').innerText=vLast||'बोलिए...';};
+  vRec.onerror=e=>{vStop(false);showToast(e.error==='not-allowed'?'माइक परमिशन Allow करें!':'आवाज़ साफ़ नहीं आई',true);};
+  vRec.onend=()=>{const f=vLast;vStop(false);if(f)vSave(f);};
+  try{vRec.start();}catch(e){vStop(false);}
+}
+function vStop(cancel){vOn=false;try{if(vRec)vRec.abort();}catch(e){}if(cancel)vLast='';document.getElementById('vFab').classList.remove('on');document.getElementById('vIco').className='fa-solid fa-microphone';document.getElementById('vBox').style.display='none';}
+function vSave(txt){
+  const cl=s=>s.toLowerCase().replace(/भाभी|बहन|बेन|भाई|जी|का|की|को|के|वाला|वाली/g,'').trim();
+  const ct=cl(txt);let m=null,bs=0;
+  membersList.forEach(x=>{const cn=cl(x.name||'');if(!cn)return;let sc=ct.includes(cn)?100:0;if(!sc)cn.split(/\s+/).forEach(p=>{if(p.length>=2&&ct.includes(p))sc+=50;});if(sc>bs){bs=sc;m=x;}});
+  if(!m){showToast('नाम नहीं मिला: '+txt,true);return vSpeak('नाम नहीं मिला');}
+  let t=txt.replace(/:/g,' ');Object.keys(vWords).forEach(w=>t=t.replace(new RegExp('\\b'+w+'\\b','gi'),' '+vWords[w]+' '));
+  const n=(t.match(/\d+(\.\d+)?/g)||[]).map(Number).filter(x=>x>0),td=getTodayISO();
+  if(/पेमेंट|खर्ची|दिए|दिया|उधार|एडवांस/i.test(txt)){
+    if(!n[0])return showToast(m.name+': रकम नहीं मिली',true);
+    entriesList.push({id:'e_'+Date.now(),karigarId:m.id,type:'payment',amount:n[0],dateISO:td,note:'वॉइस से',timestamp:Date.now()});
+    saveLocalEntries();showAdminHome();showToast('✅ पेमेंट सेव: '+m.name+' ₹'+n[0]);return vSpeak(m.name+' का '+n[0]+' रुपये पेमेंट सेव');
+  }
+  if((CATEGORY_META[m.category||'karigar']||{}).isLace){
+    if(n.length<2)return showToast(m.name+': बिल नं. व अमाउंट बोलें',true);
+    entriesList.push({id:'e_'+Date.now(),karigarId:m.id,type:'work',billNo:String(n[0]),amount:n[1],dateISO:td,note:'वॉइस से',timestamp:Date.now()});
+    saveLocalEntries();showAdminHome();showToast('✅ बिल सेव: '+m.name+' #'+n[0]+' ₹'+n[1]);return vSpeak('बिल नंबर '+n[0]+' सेव हो गया');
+  }
+  if(n.length<2)return showToast(m.name+': साड़ी और भाव दोनों बोलें',true);
+  const amt=n[0]*n[1];
+  entriesList.push({id:'e_'+Date.now(),karigarId:m.id,type:'work',qty:n[0],rate:n[1],amount:amt,dateISO:td,note:'वॉइस से',timestamp:Date.now()});
+  saveLocalEntries();showAdminHome();showToast('✅ सेव: '+m.name+' | '+n[0]+'×₹'+n[1]+' = ₹'+amt);vSpeak(m.name+' की '+n[0]+' साड़ी, कुल '+amt+' रुपये सेव');
+}
+</script>
+
 </body>
 </html>
