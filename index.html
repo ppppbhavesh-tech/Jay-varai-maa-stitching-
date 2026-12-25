@@ -881,6 +881,12 @@
         container.innerHTML = `<div class="modern-card p-8 text-center text-slate-400 text-sm">इस लिस्ट में कोई खाता नहीं मिला।</div>`;
         return;
       }
+      // सबसे ज़्यादा बाकी पेमेंट वाले को ऊपर लाने के लिए ऑटो-सॉर्ट
+      filtered.sort((a, b) => {
+        const balA = getMemberSummary(a.id, activeQuarter).balance;
+        const balB = getMemberSummary(b.id, activeQuarter).balance;
+        return balB - balA; // ज़्यादा से कम (Descending)
+      });
 
       container.innerHTML = filtered.map(m => {
         const s = getMemberSummary(m.id, activeQuarter);
