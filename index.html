@@ -79,7 +79,7 @@
 
     @media print {
       body { background: #fff !important; }
-      header, #backToCategoryBtn, #whatsappBtn, #pdfPrintBtn, #editMemberBtn, #adminEntrySection, #quarterSelectBar, .entry-action-btns, #toastBox, #vFab {
+      header, #backToCategoryBtn, #whatsappBtn, #pdfPrintBtn, #editMemberBtn, #adminEntrySection, #quarterSelectBar, #catMonthSelectBar, .entry-action-btns, #toastBox, #vFab {
         display: none !important;
       }
       .modern-card { box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
@@ -153,10 +153,10 @@
     <!-- 2. Admin होम पेज -->
     <section id="adminHomeView" class="hidden flex-1 px-4 py-4 fade-in space-y-4">
 
-      <!-- तिमाही (3-महीने) सिलेक्टर बार -->
+      <!-- तिमाही (3-महीने) सिलेक्टर बार (कारीगर के लिए) -->
       <div class="modern-card p-3 flex items-center justify-between gap-2">
         <div class="text-xs font-bold text-slate-600 shrink-0">
-          <i class="fa-regular fa-calendar-check text-blue-600 mr-1"></i> हिसाब अवधि:
+          <i class="fa-regular fa-calendar-check text-blue-600 mr-1"></i> कारीगर अवधि:
         </div>
         <select id="homeQuarterSelect" onchange="changeGlobalQuarter(this.value)" class="bg-blue-50 text-blue-900 border border-blue-200 rounded-xl px-3 py-1.5 text-xs font-extrabold outline-none flex-1 max-w-[210px]"></select>
       </div>
@@ -192,7 +192,7 @@
           <div class="text-base font-extrabold text-slate-900">कारीगर</div>
           <div id="count-karigar" class="text-xs text-slate-500 font-semibold mt-0.5">0 मेंबर</div>
           <div class="inline-block mt-2 text-[10px] font-bold bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">
-            3 महीने अलग-अलग
+            90 दिन (3 महीने)
           </div>
         </button>
 
@@ -203,7 +203,7 @@
           <div class="text-base font-extrabold text-slate-900">पार्टी</div>
           <div id="count-party" class="text-xs text-slate-500 font-semibold mt-0.5">0 मेंबर</div>
           <div class="inline-block mt-2 text-[10px] font-bold bg-teal-50 text-teal-700 px-2 py-0.5 rounded-full">
-            खाता बही
+            महीना-दर-महीना (₹0 से)
           </div>
         </button>
 
@@ -214,7 +214,7 @@
           <div class="text-base font-extrabold text-slate-900">सिरोस्की</div>
           <div id="count-siroski" class="text-xs text-slate-500 font-semibold mt-0.5">0 मेंबर</div>
           <div class="inline-block mt-2 text-[10px] font-bold bg-purple-50 text-purple-700 px-2 py-0.5 rounded-full">
-            खाता बही
+            महीना-दर-महीना (₹0 से)
           </div>
         </button>
 
@@ -225,7 +225,7 @@
           <div class="text-base font-extrabold text-slate-900">लेस वाले</div>
           <div id="count-lace" class="text-xs text-slate-500 font-semibold mt-0.5">0 मेंबर</div>
           <div class="inline-block mt-2 text-[10px] font-bold bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full">
-            बिल नंबर हिसाब
+            महीना-दर-महीना (₹0 से)
           </div>
         </button>
       </div>
@@ -237,10 +237,18 @@
         <button onclick="showAdminHome()" class="text-xs font-bold text-slate-700 bg-white border border-slate-200 px-3.5 py-2 rounded-xl shadow-sm flex items-center gap-1.5 active:scale-95 transition">
           <i class="fa-solid fa-arrow-left"></i> होम
         </button>
-        <h2 id="categoryTitleBadge" class="text-sm font-extrabold text-slate-900">कारीगर</h2>
+        <h2 id="categoryTitleBadge" class="text-sm font-extrabold text-slate-900 truncate">कारीगर</h2>
         <button onclick="openAddMemberModal()" class="shrink-0 bg-blue-700 text-white px-3.5 py-2 rounded-xl shadow-sm flex items-center gap-1.5 text-xs font-bold active:scale-95 transition">
           <i class="fa-solid fa-plus"></i> नया मेंबर
         </button>
+      </div>
+
+      <!-- अवधि / महीना चुनने का बार -->
+      <div id="catMonthSelectBar" class="modern-card p-2.5 flex items-center justify-between gap-2">
+        <span id="catPeriodLabel" class="text-xs font-bold text-slate-600 shrink-0">
+          <i class="fa-regular fa-calendar text-blue-600 mr-1"></i> अवधि चुनें:
+        </span>
+        <select id="catPeriodSelect" onchange="changeActivePeriod(this.value)" class="bg-blue-50 text-blue-900 border border-blue-200 rounded-xl px-2.5 py-1.5 text-xs font-extrabold outline-none flex-1 max-w-[200px]"></select>
       </div>
 
       <!-- सर्च और बाकी (Pending) फ़िल्टर -->
@@ -298,10 +306,10 @@
           </div>
         </div>
 
-        <!-- 3-महीने तिमाही सिलेक्टर (2 साल की हिस्ट्री के लिए) -->
+        <!-- अवधि सिलेक्टर (कारीगर: 3 महीने / लेस,पार्टी,सिरोस्की: अलग-अलग महीना) -->
         <div id="quarterSelectBar" class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-          <span class="text-xs font-bold text-slate-600"><i class="fa-regular fa-clock mr-1 text-blue-600"></i> अवधि चुनें:</span>
-          <select id="detailQuarterSelect" onchange="changeGlobalQuarter(this.value)" class="bg-slate-50 text-slate-900 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold outline-none"></select>
+          <span id="detailPeriodLabel" class="text-xs font-bold text-slate-600"><i class="fa-regular fa-clock mr-1 text-blue-600"></i> अवधि चुनें:</span>
+          <select id="detailQuarterSelect" onchange="changeActivePeriod(this.value)" class="bg-slate-50 text-slate-900 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-bold outline-none"></select>
         </div>
       </div>
 
@@ -550,6 +558,25 @@
       4: 'अक्टू–दिसं'
     };
 
+    const MONTH_NAMES = {
+      '01': 'जनवरी',
+      '02': 'फ़रवरी',
+      '03': 'मार्च',
+      '04': 'अप्रैल',
+      '05': 'मई',
+      '06': 'जून',
+      '07': 'जुलाई',
+      '08': 'अगस्त',
+      '09': 'सितंबर',
+      '10': 'अक्टूबर',
+      '11': 'नवंबर',
+      '12': 'दिसंबर'
+    };
+
+    function isMonthlyCategory(cat) {
+      return cat === 'lace' || cat === 'party' || cat === 'siroski';
+    }
+
     function getQuarterKey(dateISO) {
       if (!dateISO || dateISO.length < 7) return getCurrentQuarterKey();
       const y = dateISO.slice(0, 4);
@@ -564,10 +591,31 @@
       return `${now.getFullYear()}-Q${q}`;
     }
 
+    function getMonthKey(dateISO) {
+      if (!dateISO || dateISO.length < 7) return getCurrentMonthKey();
+      return dateISO.slice(0, 7); // YYYY-MM
+    }
+
+    function getCurrentMonthKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
     function formatQuarterLabel(qKey) {
       if (qKey === 'ALL') return 'पूरा हिसाब (All)';
       const [y, qPart] = qKey.split('-Q');
       return `${y} • ${QUARTER_NAMES[qPart] || ('Q' + qPart)}`;
+    }
+
+    function formatMonthLabel(mKey) {
+      if (mKey === 'ALL') return 'पूरा हिसाब (All)';
+      const [y, m] = mKey.split('-');
+      return `${MONTH_NAMES[m] || m} ${y}`;
+    }
+
+    function formatActivePeriodLabel(cat = activeCategory) {
+      if (isMonthlyCategory(cat)) return formatMonthLabel(activeMonth);
+      return formatQuarterLabel(activeQuarter);
     }
 
     function getAvailableQuarters() {
@@ -586,7 +634,24 @@
       return Array.from(set).sort().reverse();
     }
 
+    function getAvailableMonths() {
+      const set = new Set();
+      const now = new Date();
+      let y = now.getFullYear();
+      let m = now.getMonth() + 1;
+      for (let i = 0; i < 24; i++) {
+        set.add(`${y}-${String(m).padStart(2, '0')}`);
+        m--;
+        if (m < 1) { m = 12; y--; }
+      }
+      entriesList.forEach(e => {
+        if (e.dateISO && e.dateISO.length >= 7) set.add(getMonthKey(e.dateISO));
+      });
+      return Array.from(set).sort().reverse();
+    }
+
     let activeQuarter = getCurrentQuarterKey();
+    let activeMonth = getCurrentMonthKey();
 
     function populateQuarterSelects() {
       const list = getAvailableQuarters();
@@ -597,16 +662,60 @@
       }).join('') + `<option value="ALL" ${activeQuarter === 'ALL' ? 'selected' : ''}>पूरा हिसाब (All)</option>`;
 
       const hSel = document.getElementById('homeQuarterSelect');
-      const dSel = document.getElementById('detailQuarterSelect');
       if (hSel) hSel.innerHTML = optionsHtml;
-      if (dSel) dSel.innerHTML = optionsHtml;
 
       const badge = document.getElementById('homeQuarterBadge');
       if (badge) badge.innerText = activeQuarter === curr ? 'चालू' : (activeQuarter === 'ALL' ? 'All' : 'हिस्ट्री');
+
+      populateCategoryAndDetailPeriodSelects();
+    }
+
+    function populateCategoryAndDetailPeriodSelects() {
+      const isMonthly = isMonthlyCategory(activeCategory);
+      let optionsHtml = '';
+      if (isMonthly) {
+        const list = getAvailableMonths();
+        const curr = getCurrentMonthKey();
+        optionsHtml = list.map(mKey => {
+          const suffix = mKey === curr ? ' (चालू महीना)' : '';
+          return `<option value="${mKey}" ${activeMonth === mKey ? 'selected' : ''}>${formatMonthLabel(mKey)}${suffix}</option>`;
+        }).join('') + `<option value="ALL" ${activeMonth === 'ALL' ? 'selected' : ''}>पूरा हिसाब (All)</option>`;
+      } else {
+        const list = getAvailableQuarters();
+        const curr = getCurrentQuarterKey();
+        optionsHtml = list.map(qKey => {
+          const suffix = qKey === curr ? ' (चालू)' : '';
+          return `<option value="${qKey}" ${activeQuarter === qKey ? 'selected' : ''}>${formatQuarterLabel(qKey)}${suffix}</option>`;
+        }).join('') + `<option value="ALL" ${activeQuarter === 'ALL' ? 'selected' : ''}>पूरा हिसाब (All)</option>`;
+      }
+
+      const cSel = document.getElementById('catPeriodSelect');
+      const dSel = document.getElementById('detailQuarterSelect');
+      if (cSel) cSel.innerHTML = optionsHtml;
+      if (dSel) dSel.innerHTML = optionsHtml;
+
+      const cLbl = document.getElementById('catPeriodLabel');
+      const dLbl = document.getElementById('detailPeriodLabel');
+      if (cLbl) cLbl.innerHTML = isMonthly
+        ? '<i class="fa-regular fa-calendar text-blue-600 mr-1"></i> महीना चुनें:'
+        : '<i class="fa-regular fa-calendar-check text-blue-600 mr-1"></i> 90 दिन अवधि:';
+      if (dLbl) dLbl.innerHTML = isMonthly
+        ? '<i class="fa-regular fa-calendar mr-1 text-blue-600"></i> महीना (₹0 से):'
+        : '<i class="fa-regular fa-clock mr-1 text-blue-600"></i> 90 दिन अवधि:';
     }
 
     function changeGlobalQuarter(val) {
       activeQuarter = val;
+      populateQuarterSelects();
+      refreshCurrentView();
+    }
+
+    function changeActivePeriod(val) {
+      if (isMonthlyCategory(activeCategory)) {
+        activeMonth = val;
+      } else {
+        activeQuarter = val;
+      }
       populateQuarterSelects();
       refreshCurrentView();
     }
@@ -811,13 +920,25 @@
       return p.length === 3 ? `${p[2]}/${p[1]}/${p[0].slice(2)}` : dateISO;
     }
 
-    function getMemberSummary(memberId, qKey = activeQuarter) {
-      const mEntries = entriesList.filter(e => e.karigarId === memberId && (qKey === 'ALL' || getQuarterKey(e.dateISO) === qKey));
+    function getMemberSummary(memberId, catOverride = null) {
+      const member = membersList.find(m => m.id === memberId);
+      const cat = catOverride || (member && member.category) || activeCategory || 'karigar';
+      const isMonthly = isMonthlyCategory(cat);
+      const targetPeriod = isMonthly ? activeMonth : activeQuarter;
+
+      const mEntries = entriesList.filter(e => {
+        if (e.karigarId !== memberId) return false;
+        if (targetPeriod === 'ALL') return true;
+        return isMonthly
+          ? getMonthKey(e.dateISO) === targetPeriod
+          : getQuarterKey(e.dateISO) === targetPeriod;
+      });
+
       const totalWork = mEntries.filter(e => e.type === 'work').reduce((s, e) => s + Number(e.amount || 0), 0);
       const totalSaree = mEntries.filter(e => e.type === 'work').reduce((s, e) => s + Number(e.qty || 0), 0);
       const totalPaid = mEntries.filter(e => e.type === 'payment').reduce((s, e) => s + Number(e.amount || 0), 0);
       mEntries.sort((a, b) => (b.dateISO || '').localeCompare(a.dateISO || '') || (b.timestamp || 0) - (a.timestamp || 0));
-      return { totalWork, totalSaree, totalPaid, balance: totalWork - totalPaid, entries: mEntries };
+      return { totalWork, totalSaree, totalPaid, balance: totalWork - totalPaid, entries: mEntries, isMonthly };
     }
 
     function showAdminHome() {
@@ -837,7 +958,7 @@
 
       let kWork = 0, kSaree = 0, kPaid = 0;
       membersList.filter(m => (m.category || 'karigar') === 'karigar').forEach(k => {
-        const s = getMemberSummary(k.id, activeQuarter);
+        const s = getMemberSummary(k.id, 'karigar');
         kWork += s.totalWork; kSaree += s.totalSaree; kPaid += s.totalPaid;
       });
       document.getElementById('homeKarigarSaree').innerText = kSaree.toLocaleString('en-IN');
@@ -852,6 +973,7 @@
       document.getElementById('memberSearchInput').value = '';
       hideAllViews();
       document.getElementById('categoryListView').classList.remove('hidden');
+      populateCategoryAndDetailPeriodSelects();
       renderCategoryList();
     }
 
@@ -866,13 +988,15 @@
 
     function renderCategoryList() {
       const meta = CATEGORY_META[activeCategory] || CATEGORY_META.karigar;
-      document.getElementById('categoryTitleBadge').innerText = `${meta.label} (${formatQuarterLabel(activeQuarter)})`;
+      document.getElementById('categoryTitleBadge').innerText = meta.label;
+      populateCategoryAndDetailPeriodSelects();
+
       const searchText = (document.getElementById('memberSearchInput').value || '').trim().toLowerCase();
       const catMembers = membersList.filter(m => (m.category || 'karigar') === activeCategory);
       const filtered = catMembers.filter(m => {
         const match = (m.name || '').toLowerCase().includes(searchText) || (m.mobile || '').includes(searchText);
         if (!match) return false;
-        if (showPendingOnly) return getMemberSummary(m.id, activeQuarter).balance > 0;
+        if (showPendingOnly) return getMemberSummary(m.id, activeCategory).balance > 0;
         return true;
       });
 
@@ -883,13 +1007,13 @@
       }
       // सबसे ज़्यादा बाकी पेमेंट वाले को ऊपर लाने के लिए ऑटो-सॉर्ट
       filtered.sort((a, b) => {
-        const balA = getMemberSummary(a.id, activeQuarter).balance;
-        const balB = getMemberSummary(b.id, activeQuarter).balance;
+        const balA = getMemberSummary(a.id, activeCategory).balance;
+        const balB = getMemberSummary(b.id, activeCategory).balance;
         return balB - balA; // ज़्यादा से कम (Descending)
       });
 
       container.innerHTML = filtered.map(m => {
-        const s = getMemberSummary(m.id, activeQuarter);
+        const s = getMemberSummary(m.id, activeCategory);
         const isPaid = s.balance <= 0 && (s.totalWork > 0 || s.totalPaid > 0);
         const badgeHtml = isPaid
           ? `<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">चुका दिया</span>`
@@ -914,6 +1038,8 @@
 
     function openMemberChopda(memberId) {
       selectedMemberId = memberId;
+      const member = membersList.find(m => m.id === memberId);
+      if (member && member.category) activeCategory = member.category;
       hideAllViews();
       document.getElementById('chopdaDetailView').classList.remove('hidden');
       populateQuarterSelects();
@@ -933,7 +1059,9 @@
       const cat = member.category || activeCategory || 'karigar';
       const meta = CATEGORY_META[cat] || CATEGORY_META.karigar;
       const isLace = !!meta.isLace;
+      const isMonthly = isMonthlyCategory(cat);
       activeCategory = cat;
+      populateCategoryAndDetailPeriodSelects();
 
       document.getElementById('backToCategoryBtn').classList.toggle('hidden', !isAdmin);
       document.getElementById('adminEntrySection').classList.toggle('hidden', !isAdmin);
@@ -945,7 +1073,9 @@
       document.getElementById('laceBillInputs').classList.toggle('hidden', !isLace);
       document.getElementById('liveTotalLabel').innerText = isLace ? 'बिल अमाउंट:' : 'टोटल:';
 
-      const s = getMemberSummary(memberId, activeQuarter);
+      const s = getMemberSummary(memberId, cat);
+      const periodText = formatActivePeriodLabel(cat);
+
       document.getElementById('detailCategoryLabel').innerText = meta.badge;
       document.getElementById('detailName').innerText = member.name;
       document.getElementById('detailMobile').innerHTML = `<i class="fa-solid fa-phone mr-1"></i> ${escapeHtml(member.mobile)}`;
@@ -957,13 +1087,13 @@
         statusBadge.innerText = 'चुका दिया (Paid)';
         statusBadge.className = 'text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full';
       } else {
-        statusBadge.innerText = s.balance > 0 ? 'बाकी (Pending)' : 'नया खाता';
+        statusBadge.innerText = s.balance > 0 ? 'बाकी (Pending)' : (isMonthly ? '₹0 नया महीना' : 'नया खाता');
         statusBadge.className = s.balance > 0 ? 'text-[10px] font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full' : 'text-[10px] font-bold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full';
       }
 
       const container = document.getElementById('ledgerEntriesContainer');
       if (s.entries.length === 0) {
-        container.innerHTML = `<div class="modern-card px-5 py-10 text-center text-slate-400 text-sm">इस तिमाही (${formatQuarterLabel(activeQuarter)}) में कोई एंट्री नहीं है।</div>`;
+        container.innerHTML = `<div class="modern-card px-5 py-10 text-center text-slate-400 text-sm">${isMonthly ? 'इस महीने' : 'इस तिमाही'} (<b>${periodText}</b>) में कोई एंट्री नहीं है। हिसाब ₹0 से है।</div>`;
       } else {
         container.innerHTML = s.entries.map(e => {
           const shortDate = formatShortDate(e.dateISO);
@@ -1006,7 +1136,7 @@
       }
 
       document.getElementById('ledgerBottomFooter').innerHTML = `
-        <div class="text-[11px] text-slate-300 font-bold mb-2">${formatQuarterLabel(activeQuarter)} का कुल हिसाब</div>
+        <div class="text-[11px] text-slate-300 font-bold mb-2">${periodText} का कुल हिसाब ${isMonthly ? '(₹0 से)' : '(90 दिन)'}</div>
         <div class="grid grid-cols-3 gap-2 text-center">
           <div class="bg-white/10 rounded-xl py-2 px-1">
             <div class="text-[10px] text-slate-300">${isLace ? 'कुल बिल' : `काम (${s.totalSaree} साड़ी)`}</div>
@@ -1091,6 +1221,7 @@
       e.preventDefault();
       if (!selectedMemberId) return;
       const isLace = (CATEGORY_META[activeCategory] || {}).isLace;
+      const isMonthly = isMonthlyCategory(activeCategory);
       const editId = document.getElementById('editingEntryId').value;
       const note = document.getElementById('workNote').value.trim();
 
@@ -1105,7 +1236,7 @@
         } else {
           entriesList.push({ id: 'e_' + Date.now() + '_' + Math.floor(Math.random() * 1000), karigarId: selectedMemberId, type: 'work', billNo, amount, dateISO, note, timestamp: Date.now() });
         }
-        activeQuarter = getQuarterKey(dateISO);
+        activeMonth = getMonthKey(dateISO);
       } else {
         const qty = Number(document.getElementById('workQty').value);
         const rate = Number(document.getElementById('workRate').value);
@@ -1118,7 +1249,8 @@
         } else {
           entriesList.push({ id: 'e_' + Date.now() + '_' + Math.floor(Math.random() * 1000), karigarId: selectedMemberId, type: 'work', qty, rate, amount, dateISO, note, timestamp: Date.now() });
         }
-        activeQuarter = getQuarterKey(dateISO);
+        if (isMonthly) activeMonth = getMonthKey(dateISO);
+        else activeQuarter = getQuarterKey(dateISO);
       }
 
       saveLocalEntries();
@@ -1131,6 +1263,7 @@
     function savePaymentEntry(e) {
       e.preventDefault();
       if (!selectedMemberId) return;
+      const isMonthly = isMonthlyCategory(activeCategory);
       const editId = document.getElementById('editingEntryId').value;
       const amount = Number(document.getElementById('payAmount').value);
       const dateISO = document.getElementById('payDate').value || getTodayISO();
@@ -1142,7 +1275,8 @@
       } else {
         entriesList.push({ id: 'e_' + Date.now() + '_' + Math.floor(Math.random() * 1000), karigarId: selectedMemberId, type: 'payment', amount, dateISO, note, timestamp: Date.now() });
       }
-      activeQuarter = getQuarterKey(dateISO);
+      if (isMonthly) activeMonth = getMonthKey(dateISO);
+      else activeQuarter = getQuarterKey(dateISO);
       saveLocalEntries();
       populateQuarterSelects();
       resetEntryForms();
@@ -1248,10 +1382,12 @@
     function shareOnWhatsApp() {
       const member = membersList.find(m => m.id === selectedMemberId);
       if (!member) return;
-      const meta = CATEGORY_META[member.category || 'karigar'] || CATEGORY_META.karigar;
-      const s = getMemberSummary(member.id, activeQuarter);
+      const cat = member.category || 'karigar';
+      const meta = CATEGORY_META[cat] || CATEGORY_META.karigar;
+      const s = getMemberSummary(member.id, cat);
+      const periodText = formatActivePeriodLabel(cat);
       const sareeInfo = !meta.isLace ? `%0Aकुल साड़ी: ${s.totalSaree}` : '';
-      const text = `*जय वरई मां स्टिचिंग - ${meta.label} हिसाब (${formatQuarterLabel(activeQuarter)})*%0Aनाम: *${member.name}*${sareeInfo}%0Aकुल काम/बिल: ₹${s.totalWork.toLocaleString('en-IN')}%0Aदिया गया पेमेंट: ₹${s.totalPaid.toLocaleString('en-IN')}%0A*कुल बाकी: ₹${s.balance.toLocaleString('en-IN')}*`;
+      const text = `*जय वरई मां स्टिचिंग - ${meta.label} हिसाब (${periodText})*%0Aनाम: *${member.name}*${sareeInfo}%0Aकुल काम/बिल: ₹${s.totalWork.toLocaleString('en-IN')}%0Aदिया गया पेमेंट: ₹${s.totalPaid.toLocaleString('en-IN')}%0A*कुल बाकी: ₹${s.balance.toLocaleString('en-IN')}*`;
       const phone = member.mobile.length === 10 ? '91' + member.mobile : member.mobile;
       window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
     }
@@ -1295,7 +1431,7 @@
       const ct=cl(txt);let m=null,bs=0;
       membersList.forEach(x=>{const cn=cl(x.name||'');if(!cn)return;let sc=ct.includes(cn)?100:0;if(!sc)cn.split(/\s+/).forEach(p=>{if(p.length>=2&&ct.includes(p))sc+=50;});if(sc>bs){bs=sc;m=x;}});
       if(!m){showToast('नाम नहीं मिला: '+txt,true);return vSpeak('नाम नहीं मिला');}
-      let t=txt.replace(/:/g,' ');Object.keys(vWords).forEach(w=>t=t.replace(new RegExp('\b'+w+'\b','gi'),' '+vWords[w]+' '));
+      let t=txt.replace(/:/g,' ');Object.keys(vWords).forEach(w=>t=t.replace(new RegExp('\\b'+w+'\\b','gi'),' '+vWords[w]+' '));
       const n=(t.match(/\d+(\.\d+)?/g)||[]).map(Number).filter(x=>x>0),td=getTodayISO();
       if(/पेमेंट|खर्ची|दिए|दिया|उधार|एडवांस/i.test(txt)){
         if(!n[0])return showToast(m.name+': रकम नहीं मिली',true);
